@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PumpTech | Análise Remota de Vibração Industrial</title>
+  <style>
+    :root{
+      --preto:#050706;
+      --preto-2:#0d1210;
+      --verde:#b7ff2a;
+      --verde-2:#8fd91f;
+      --branco:#ffffff;
+      --cinza:#b8c2bd;
+      --card:#111814;
+      --linha:#263129;
+      --alerta:#ffd166;
+      --perigo:#ff5c5c;
+      --bom:#5eff8a;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:Arial, Helvetica, sans-serif;
+      background:var(--preto);
+      color:var(--branco);
+      line-height:1.55;
+    }
+    a{text-decoration:none;color:inherit}
+    .container{width:min(1180px,92%);margin:auto}
+    header{
+      position:sticky;top:0;z-index:10;
+      background:rgba(5,7,6,.92);
+      backdrop-filter:blur(12px);
+      border-bottom:1px solid var(--linha);
+    }
+    .nav{
+      display:flex;align-items:center;justify-content:space-between;
+      padding:18px 0;
+    }
+    .logo{
+      font-size:28px;font-weight:900;letter-spacing:-1px;
+    }
+    .logo span:first-child{color:var(--branco)}
+    .logo span:last-child{color:var(--verde)}
+    .nav-cta{
+      background:var(--verde);
+      color:#101510;
+      padding:12px 18px;
+      border-radius:999px;
+      font-weight:800;
+      box-shadow:0 0 22px rgba(183,255,42,.24);
+    }
+    .hero{
+      padding:86px 0 70px;
+      background:
+        radial-gradient(circle at 78% 20%, rgba(183,255,42,.18), transparent 32%),
+        linear-gradient(135deg,#050706 0%,#0d1511 58%,#050706 100%);
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns:1.15fr .85fr;
+      gap:44px;
+      align-items:center;
+    }
+    .tag{
+      display:inline-block;
+      color:var(--verde);
+      border:1px solid rgba(183,255,42,.45);
+      padding:8px 14px;
+      border-radius:999px;
+      font-weight:700;
+      margin-bottom:18px;
+      background:rgba(183,255,42,.06);
+    }
+    h1{
+      font-size:clamp(38px,5vw,68px);
+      line-height:1.02;
+      margin:0 0 22px;
+      letter-spacing:-2.2px;
+    }
+    .highlight{color:var(--verde)}
+    .hero p{
+      color:var(--cinza);
+      font-size:20px;
+      max-width:720px;
+      margin-bottom:30px;
+    }
+    .btns{display:flex;gap:14px;flex-wrap:wrap}
+    .btn{
+      display:inline-flex;align-items:center;justify-content:center;
+      padding:15px 22px;border-radius:12px;
+      font-weight:900;
+      border:1px solid transparent;
+    }
+    .btn-primary{background:var(--verde);color:#0b100c}
+    .btn-secondary{border-color:var(--linha);background:#111814;color:var(--branco)}
+    .panel{
+      background:linear-gradient(180deg,#121a15,#0b100d);
+      border:1px solid var(--linha);
+      border-radius:24px;
+      padding:26px;
+      box-shadow:0 22px 80px rgba(0,0,0,.45);
+    }
+    .meter{
+      margin:20px 0;
+      height:18px;
+      border-radius:99px;
+      background:linear-gradient(90deg,var(--bom),var(--alerta),var(--perigo));
+      position:relative;
+      overflow:hidden;
+    }
+    .meter::after{
+      content:"";
+      position:absolute;left:67%;top:-5px;
+      height:28px;width:5px;background:var(--branco);
+      border-radius:20px;
+      box-shadow:0 0 12px rgba(255,255,255,.7);
+    }
+    .panel-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:12px;margin-top:16px;
+    }
+    .mini{
+      background:#090d0b;
+      border:1px solid var(--linha);
+      padding:16px;
+      border-radius:16px;
+    }
+    .mini strong{display:block;color:var(--verde);font-size:26px}
+    section{padding:72px 0;border-top:1px solid rgba(38,49,41,.65)}
+    .section-title{
+      font-size:clamp(30px,3vw,46px);
+      line-height:1.08;
+      margin:0 0 16px;
+      letter-spacing:-1px;
+    }
+    .section-sub{
+      color:var(--cinza);
+      max-width:820px;
+      font-size:18px;
+      margin:0 0 32px;
+    }
+    .grid-3{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:18px;
+    }
+    .grid-2{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:22px;
+    }
+    .card{
+      background:var(--card);
+      border:1px solid var(--linha);
+      border-radius:22px;
+      padding:24px;
+    }
+    .card h3{margin:0 0 10px;font-size:22px}
+    .card p,.card li{color:var(--cinza)}
+    .num{
+      width:42px;height:42px;border-radius:12px;
+      display:flex;align-items:center;justify-content:center;
+      background:rgba(183,255,42,.12);
+      border:1px solid rgba(183,255,42,.3);
+      color:var(--verde);
+      font-weight:900;
+      margin-bottom:16px;
+    }
+    ul{padding-left:20px}
+    .pricing{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:16px;
+    }
+    .price-card{
+      background:linear-gradient(180deg,#111814,#080c0a);
+      border:1px solid var(--linha);
+      border-radius:22px;
+      padding:24px;
+      position:relative;
+      overflow:hidden;
+    }
+    .price-card.featured{border-color:rgba(183,255,42,.65);box-shadow:0 0 34px rgba(183,255,42,.08)}
+    .price-card.featured::before{
+      content:"MAIS VENDIDO";
+      position:absolute;right:18px;top:18px;
+      font-size:11px;font-weight:900;color:#101510;
+      background:var(--verde);padding:5px 8px;border-radius:99px;
+    }
+    .price{font-size:30px;font-weight:900;color:var(--verde);margin:10px 0}
+    .price small{font-size:14px;color:var(--cinza)}
+    .table{
+      width:100%;border-collapse:collapse;overflow:hidden;border-radius:18px;
+      border:1px solid var(--linha);
+    }
+    .table th,.table td{padding:16px;border-bottom:1px solid var(--linha);text-align:left}
+    .table th{background:#111814;color:var(--verde)}
+    .table td{color:var(--cinza)}
+    .form-box{
+      background:linear-gradient(135deg,#111814,#0a0f0c);
+      border:1px solid rgba(183,255,42,.35);
+      padding:28px;border-radius:24px;
+    }
+    input,textarea,select{
+      width:100%;
+      background:#050706;
+      color:var(--branco);
+      border:1px solid var(--linha);
+      border-radius:12px;
+      padding:14px;
+      margin-bottom:12px;
+      font-size:15px;
+    }
+    label{font-weight:800;margin-bottom:6px;display:block}
+    footer{
+      padding:34px 0;
+      background:#030403;
+      border-top:1px solid var(--linha);
+      color:var(--cinza);
+    }
+    .footer-grid{
+      display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;
+    }
+    .badge{
+      display:inline-block;
+      padding:8px 12px;
+      border-radius:999px;
+      background:#090d0b;
+      border:1px solid var(--linha);
+      color:var(--cinza);
+      margin:4px;
+      font-size:14px;
+    }
+    @media(max-width:900px){
+      .hero-grid,.grid-2{grid-template-columns:1fr}
+      .grid-3,.pricing{grid-template-columns:1fr}
+      .nav{gap:14px}
+      .nav-cta{font-size:13px;padding:10px 12px}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="container nav">
+    <div class="logo"><span>Pump</span><span>Tech</span></div>
+    <a class="nav-cta" href="https://wa.me/5571981535414?text=Olá,%20quero%20solicitar%20uma%20análise%20remota%20de%20vibração.">Solicitar análise</a>
+  </div>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="container hero-grid">
+      <div>
+        <div class="tag">Análise remota de vibração para SKF QuickCollect e ferramentas similares</div>
+        <h1>Transforme dados de vibração em <span class="highlight">laudos técnicos profissionais</span>.</h1>
+        <p>
+          Sua empresa coleta vibração em campo. A PumpTech interpreta os dados, classifica a criticidade,
+          identifica causas prováveis e entrega um plano de ação para bombas, motores, redutores e equipamentos rotativos.
+        </p>
+        <div class="btns">
+          <a class="btn btn-primary" href="https://wa.me/5571981535414?text=Olá,%20quero%20enviar%20uma%20medição%20para%20pré-análise%20de%20vibração.">Enviar medição para pré-análise</a>
+          <a class="btn btn-secondary" href="#planos">Ver planos</a>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>Diagnóstico assistido por IA + validação técnica</h2>
+        <p style="color:var(--cinza)">Relatórios com criticidade, causa provável e recomendações práticas para manutenção.</p>
+        <div class="meter"></div>
+        <div class="panel-row">
+          <div class="mini"><strong>Alerta</strong><span>Vibração elevada</span></div>
+          <div class="mini"><strong>Plano</strong><span>Correção programada</span></div>
+          <div class="mini"><strong>PDF</strong><span>Laudo técnico</span></div>
+          <div class="mini"><strong>Remoto</strong><span>Sem visita inicial</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2 class="section-title">O problema não é coletar. É interpretar corretamente.</h2>
+      <p class="section-sub">
+        Muitos clientes possuem sensores portáteis de vibração, mas ainda dependem de achismo para decidir se o equipamento
+        pode continuar operando, se precisa de parada ou se exige intervenção imediata.
+      </p>
+      <div class="grid-3">
+        <div class="card"><h3>Dados sem diagnóstico</h3><p>O número global de vibração sozinho não explica a falha. É preciso interpretar o contexto operacional.</p></div>
+        <div class="card"><h3>Risco de decisão errada</h3><p>Vibração alta pode indicar desalinhamento, desbalanceamento, folga, rolamento, cavitação ou base solta.</p></div>
+        <div class="card"><h3>Manutenção sem prioridade</h3><p>Sem ranking de criticidade, a equipe perde tempo e pode deixar ativos críticos sem ação.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container grid-2">
+      <div>
+        <h2 class="section-title">Como funciona</h2>
+        <p class="section-sub">Processo simples para transformar medições em decisões técnicas.</p>
+      </div>
+      <div class="card">
+        <div class="num">1</div>
+        <h3>Cliente coleta os dados</h3>
+        <p>Usando SKF QuickCollect ou ferramenta similar, a equipe coleta vibração e temperatura no equipamento.</p>
+      </div>
+      <div class="card">
+        <div class="num">2</div>
+        <h3>Envia informações do ativo</h3>
+        <p>Recebemos prints, arquivos, fotos, rotação, potência, aplicação, sintomas e histórico de falhas.</p>
+      </div>
+      <div class="card">
+        <div class="num">3</div>
+        <h3>PumpTech analisa</h3>
+        <p>Organizamos os dados, aplicamos critérios técnicos, usamos IA como apoio e validamos com especialista.</p>
+      </div>
+      <div class="card">
+        <div class="num">4</div>
+        <h3>Laudo técnico em PDF</h3>
+        <p>Entregamos criticidade, causa provável, recomendação de correção e prioridade de manutenção.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2 class="section-title">O que o laudo pode indicar</h2>
+      <p class="section-sub">A análise pode apontar hipóteses técnicas e direcionar a equipe para a ação correta.</p>
+      <div>
+        <span class="badge">Desalinhamento</span>
+        <span class="badge">Desbalanceamento</span>
+        <span class="badge">Folgas mecânicas</span>
+        <span class="badge">Rolamentos em degradação</span>
+        <span class="badge">Cavitação</span>
+        <span class="badge">Base flexível</span>
+        <span class="badge">Acoplamento desgastado</span>
+        <span class="badge">Problemas de lubrificação</span>
+        <span class="badge">Falhas estruturais</span>
+        <span class="badge">Prioridade de parada</span>
+      </div>
+    </div>
+  </section>
+
+  <section id="planos">
+    <div class="container">
+      <h2 class="section-title">Planos comerciais</h2>
+      <p class="section-sub">Escolha entre análise avulsa, pacote pré-pago ou contrato mensal.</p>
+      <div class="pricing">
+        <div class="price-card">
+          <h3>Diagnóstico Avulso</h3>
+          <div class="price">R$ 197 <small>/ equipamento</small></div>
+          <ul>
+            <li>1 análise técnica</li>
+            <li>Relatório PDF</li>
+            <li>Causa provável</li>
+            <li>Plano de correção</li>
+          </ul>
+        </div>
+        <div class="price-card featured">
+          <h3>Pacote Preditivo</h3>
+          <div class="price">R$ 790 <small>/ 5 análises</small></div>
+          <ul>
+            <li>5 equipamentos</li>
+            <li>Suporte por WhatsApp</li>
+            <li>Ranking de criticidade</li>
+            <li>Validade de 60 dias</li>
+          </ul>
+        </div>
+        <div class="price-card">
+          <h3>Plano Confiabilidade</h3>
+          <div class="price">R$ 1.490 <small>/ mês</small></div>
+          <ul>
+            <li>Até 10 análises/mês</li>
+            <li>Histórico simples</li>
+            <li>Relatório consolidado</li>
+            <li>Reunião técnica mensal</li>
+          </ul>
+        </div>
+        <div class="price-card">
+          <h3>Plano Engenharia</h3>
+          <div class="price">Sob consulta</div>
+          <ul>
+            <li>Rotina preditiva completa</li>
+            <li>Dashboard mensal</li>
+            <li>Priorização de parada</li>
+            <li>Apoio à confiabilidade</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container grid-2">
+      <div>
+        <h2 class="section-title">Dados necessários para análise</h2>
+        <p class="section-sub">Quanto melhor o contexto enviado, mais precisa será a interpretação técnica.</p>
+        <table class="table">
+          <tr><th>Informação</th><th>Exemplo</th></tr>
+          <tr><td>Tipo do equipamento</td><td>Bomba centrífuga, motor, redutor, exaustor</td></tr>
+          <tr><td>Rotação</td><td>1750 rpm, 3500 rpm</td></tr>
+          <tr><td>Potência</td><td>10 cv, 25 cv, 75 cv</td></tr>
+          <tr><td>Aplicação</td><td>Água, processo, refrigeração, incêndio</td></tr>
+          <tr><td>Medições</td><td>Vibração, temperatura, ponto de coleta</td></tr>
+          <tr><td>Sintomas</td><td>Ruído, aquecimento, vazamento, queda de desempenho</td></tr>
+        </table>
+      </div>
+      <div class="form-box">
+        <h2>Solicite uma pré-análise</h2>
+        <p style="color:var(--cinza)">Preencha os dados principais e envie sua medição pelo WhatsApp.</p>
+        <label>Empresa</label>
+        <input placeholder="Nome da empresa" />
+        <label>Equipamento</label>
+        <input placeholder="Ex: Bomba centrífuga de recalque" />
+        <label>Rotação / Potência</label>
+        <input placeholder="Ex: 1750 rpm / 15 cv" />
+        <label>Resumo do problema</label>
+        <textarea rows="5" placeholder="Descreva vibração, ruído, temperatura, falhas ou sintomas percebidos."></textarea>
+        <a class="btn btn-primary" style="width:100%;margin-top:8px" href="https://wa.me/5571981535414?text=Olá,%20quero%20solicitar%20uma%20pré-análise%20de%20vibração.%20Vou%20enviar%20os%20dados%20do%20equipamento.">Enviar pelo WhatsApp</a>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2 class="section-title">Para quem é indicado</h2>
+      <div class="grid-3">
+        <div class="card"><h3>Indústrias</h3><p>Empresas com bombas, motores, redutores, ventiladores e ativos rotativos críticos.</p></div>
+        <div class="card"><h3>Equipes de manutenção</h3><p>Técnicos que coletam dados, mas precisam de apoio para diagnóstico e tomada de decisão.</p></div>
+        <div class="card"><h3>PCM e engenharia</h3><p>Áreas que precisam priorizar intervenções, reduzir paradas e justificar ações técnicas.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container grid-2">
+      <div>
+        <h2 class="section-title">Você coleta. A PumpTech interpreta.</h2>
+        <p class="section-sub">
+          Comece com uma pré-análise e veja como os dados de vibração podem se transformar em diagnóstico, decisão e confiabilidade operacional.
+        </p>
+      </div>
+      <div class="card">
+        <h3>Contato PumpTech</h3>
+        <p>WhatsApp: (71) 98153-5414</p>
+        <p>E-mail: pumptech.adm@gmail.com</p>
+        <p>Site: www.pumptech.com.br</p>
+        <a class="btn btn-primary" href="https://wa.me/5571981535414?text=Olá,%20quero%20conhecer%20os%20planos%20de%20análise%20remota%20de%20vibração%20da%20PumpTech.">Falar com a PumpTech</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="container footer-grid">
+    <div class="logo"><span>Pump</span><span>Tech</span></div>
+    <div>Manutenção, diagnóstico e confiabilidade para bombas e motores industriais.</div>
+  </div>
+</footer>
+</body>
+</html>
